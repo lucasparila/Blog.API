@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Blog.sql/Blog.sql.sqlproj" Id="bd266003-9207-4bd2-a791-ccd0816be988">
+    <Build />
+    <Deploy />
+  </Project>
+  <Project Path="Blog/Blog.API.csproj" />
+</Solution>
