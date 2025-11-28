@@ -9,8 +9,7 @@ namespace Blog.API.Controllers.InterfacesController
         Task<ActionResult<List<UserResponseDTO>>> GetAllUserAsync();
         Task<ActionResult> CreateUser(UserRequestDTO user);
         Task<ActionResult> DeleteUser(int id);
-        Task<ActionResult> UpdateUserPassword(int id, string senha);
-        Task<ActionResult> UpdateUserBio(int id, string bio);
-        Task<ActionResult> UpdateUserImage(int id, string image);
+        Task<ActionResult> UpdateUser(int id, UpdateUserDTO updateUser);
+        Task<ActionResult<UserRoleResponseDTO>> GetAllUserRoleAsync(int id);
     }
 }

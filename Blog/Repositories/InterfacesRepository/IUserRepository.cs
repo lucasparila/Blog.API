@@ -1,5 +1,6 @@
 ﻿using Blog.API.Models;
 using Blog.API.Models.DTO;
+using Dapper;
 
 namespace Blog.API.Repositories.InterfacesRepository
 {
@@ -7,9 +8,9 @@ namespace Blog.API.Repositories.InterfacesRepository
     {
         Task<List<UserResponseDTO>> GetAllUsersAsync();
         Task CreateUserAsync(User user);
-        Task DeleteUserAsync(int id);
-        Task UpdateUserPasswordAsync(string senha, int id);
-        Task UpdateUserImageAsync(string image, int id);
-        Task UpdateUserBioAsync(string bio, int id);
+        Task<bool> DeleteUserAsync(int id);
+        Task<bool> UpdateUser(int id, List<string> updates, DynamicParameters parameters);
+        Task<List<User>> GetAllUserRoles();
+        Task<User> GetUserRole(int id);
     }
 }

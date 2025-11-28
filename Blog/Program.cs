@@ -16,6 +16,8 @@ builder.Services.AddSingleton<TagRepository>();
 builder.Services.AddSingleton<TagService>();
 builder.Services.AddSingleton<UserRepository>();
 builder.Services.AddSingleton<UserService>();
+builder.Services.AddSingleton<PostRepository>();
+builder.Services.AddSingleton<PostService>();
 
 
 var app = builder.Build();

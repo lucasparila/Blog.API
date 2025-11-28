@@ -7,6 +7,7 @@ using Dapper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
+using Microsoft.IdentityModel.Tokens;
 
 namespace Blog.API.Controllers
 {
@@ -14,62 +15,162 @@ namespace Blog.API.Controllers
     [ApiController]
     public class UserController : ControllerBase, IUserController
     {
-
         private UserService userService;
-        public UserController(UserService service)
+
+        private ILogger<UserController> _logger;
+        public UserController(UserService service, ILogger<UserController> logger)
         {
             this.userService = service;
+            _logger = logger;
         }
-
 
         [HttpGet]
         public ActionResult HeartBeat()
         {
             return Ok("Online");
-
         }
 
         [HttpGet("GetAllUser")]
         public async Task<ActionResult<List<UserResponseDTO>>> GetAllUserAsync()
         {
-            var users = await userService.GetAllUsersAsync();
-            return Ok(users);
+            try
+            {
+                var users = await userService.GetAllUsersAsync();
+                if (!users.IsNullOrEmpty())
+                {
+                    return Ok(users);
+                }
+                else
+                {
+                    return Ok("Não há usuários cadastrados");
+                }
 
-
+            }
+            catch (Exception ex)
+            {
+                _logger.LogCritical(ex, "Erro inesperado ao Buscar usuários");
+                return StatusCode(500, "Erro interno.");
+            }
         }
 
         [HttpPost("CreateUser")]
         public async Task<ActionResult> CreateUser(UserRequestDTO user)
         {
-            await userService.CreateUserAsync(user);
-            return Ok();
+            try
+            {
+                await userService.CreateUserAsync(user);
+
+                return Ok("Usuário criado com sucesso!");
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogCritical(ex, "Erro inesperado ao criar usuário");
+                return StatusCode(500, "Erro interno.");
+            }
         }
 
         [HttpDelete("DeleteUser/{id}")]
         public async Task<ActionResult> DeleteUser(int id)
         {
-            await userService.DeleteUserAsync(id);
-            return Ok();
+            try
+            {
+                bool retorno = await userService.DeleteUserAsync(id);
+                if (retorno == true)
+                {
+                    return Ok("Usuário deletado com sucesso");
+                }
+                else
+                {
+                    return NotFound("Usuário não encontrado");
+                }
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogCritical(ex, "Erro inesperado ao deletar usuário: {Id}", id);
+                return StatusCode(500, "Erro interno do servidor.");
+            }
         }
 
-        [HttpPut("UpdatePassword/{id}")]
-        public async Task<ActionResult> UpdateUserPassword(int id, string senha)
+        [HttpPut("Update/{id}")]
+        public async Task<ActionResult> UpdateUser(int id, UpdateUserDTO updateUser)
         {
-            await userService.UpdateUserPasswordAsync(senha, id);
-            return Ok();
+            try
+            {
+                bool retorno = await userService.UpdateUser(id, updateUser);
+                if (retorno == true)
+                {
+                    return Ok("Usuário atualizado com sucesso!");
+
+                }
+                else
+                {
+                    return NotFound("Usuário não encontrado");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogCritical(ex, "Erro inesperado ao atualizar o usuário: {Id}", id);
+                return StatusCode(500, "Erro interno.");
+            }
+
         }
 
-        [HttpPut("UpdateBio/{id}")]
-        public async Task<ActionResult> UpdateUserBio(int id, string bio)
+        [HttpGet("GetAllUserRoles")]
+
+        public async Task<ActionResult<List<UserRoleResponseDTO>>> GetAllUserRolesAsync()
         {
-            await userService.UpdateUserBioAsync(bio, id);
-            return Ok();
+            try
+            {
+                
+                var userRoles = await userService.GetAllUserRoles();
+                
+                
+                if (!userRoles.IsNullOrEmpty())
+                {
+                    return Ok(userRoles);
+                }
+                else
+                {
+                    return Ok("Não há papéis de usuários cadastrados");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogCritical(ex, "Erro inesperado ao Buscar papéis de usuários");
+                return StatusCode(500, "Erro interno.");
+            }
+
         }
-        [HttpPut("UpdateImage/{id}")]
-        public async Task<ActionResult> UpdateUserImage(int id, string image)
+
+
+
+        [HttpGet("GetUserRole/{id}")]
+
+        public async Task<ActionResult<UserRoleResponseDTO>> GetAllUserRoleAsync(int id)
         {
-            await userService.UpdateUserImageAsync(image, id);
-            return Ok();
+            try
+            {
+
+                var userRoles = await userService.GetUserRole(id);
+
+
+                if (userRoles != null)
+                {
+                    return Ok(userRoles);
+                }
+                else
+                {
+                    return Ok("Usuário não encontrado");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogCritical(ex, "Erro inesperado ao Buscar usuário");
+                return StatusCode(500, "Erro interno.");
+            }
+
         }
     }
 }

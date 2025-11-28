@@ -1,4 +1,6 @@
-﻿using Blog.API.Models.DTO;
+﻿using Blog.API.Models;
+using Blog.API.Models.DTO;
+using System.Threading.Tasks;
 
 namespace Blog.API.Services.InterfacesService
 {
@@ -6,9 +8,9 @@ namespace Blog.API.Services.InterfacesService
     {
         Task<List<UserResponseDTO>> GetAllUsersAsync();
         Task CreateUserAsync(UserRequestDTO user);
-        Task DeleteUserAsync(int id);
-        Task UpdateUserPasswordAsync(string senha, int id);
-        Task UpdateUserBioAsync(string bio, int id);
-        Task UpdateUserImageAsync(string image, int id);
+        Task<bool> DeleteUserAsync(int id);
+        Task<bool> UpdateUser(int id, UpdateUserDTO updateUser);
+        Task<List<UserRoleResponseDTO>> GetAllUserRoles();
+        Task<UserRoleResponseDTO> GetUserRole(int id);
     }
 }

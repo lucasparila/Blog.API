@@ -9,7 +9,9 @@
         public string Bio { get; private set; }
         public string Image { get; private set; }
         public string Slug { get; private set; }
+        public List<Role> roles { get; set; } = new List<Role>();
 
+        public User() { }
         public User(string name, string email, string passwordHash, string bio, string image, string slug)
         {
             Name = name;
